@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un detalle especial ❤️</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- FONDO DE NUBES (ACELERACIÓN GPU) --- */
+        .sky-background {
+            position: fixed;
+            top: 0; 
+            left: 0;
+            width: 100%; 
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .cloud {
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 100px;
+            position: absolute;
+            will-change: transform;
+            animation: moveClouds linear infinite;
+        }
+        .cloud::after, .cloud::before {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: inherit;
+        }
+        
+        .cloud1 { width: 200px; height: 60px; top: 10%; animation-duration: 22s; opacity: 0.8; }
+        .cloud1::after { width: 100px; height: 100px; top: -50px; left: 30px; }
+        .cloud1::before { width: 80px; height: 80px; top: -40px; left: 100px; }
+
+        .cloud2 { width: 280px; height: 80px; top: 30%; animation-duration: 32s; opacity: 0.5; }
+        .cloud2::after { width: 140px; height: 140px; top: -70px; left: 40px; }
+        .cloud2::before { width: 110px; height: 110px; top: -55px; left: 140px; }
+
+        .cloud3 { width: 160px; height: 50px; top: 60%; animation-duration: 18s; opacity: 0.85; }
+        .cloud3::after { width: 80px; height: 80px; top: -40px; left: 20px; }
+        .cloud3::before { width: 65px; height: 65px; top: -32px; left: 80px; }
+
+        @keyframes moveClouds {
+            from { transform: translateX(-350px); }
+            to { transform: translateX(calc(100vw + 350px)); }
+        }
+
+        /* --- MARCADOR SUPERIOR (HUD) --- */
+        .hud {
+            position: fixed;
+            top: 25px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 28px;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            font-size: 1.2rem;
+            color: #d63384;
+            font-weight: bold;
+            z-index: 10;
+            text-align: center;
+            user-select: none;
+        }
+
+        /* --- BOTÓN DE IMAGEN EN CORAZÓN CON BORDE NEGRO --- */
+        .target-btn {
+            position: absolute;
+            background: none;
+            border: none;
+            cursor: pointer;
+            user-select: none;
+            z-index: 5;
+            outline: none;
+            will-change: left, top, transform;
+            transition: left 0.2s cubic-bezier(0.25, 1, 0.5, 1), 
+                        top 0.2s cubic-bezier(0.25, 1, 0.5, 1), 
+                        transform 0.15s ease;
+
+            /* DELINEADO NEGRO Y SOMBRA LEVE */
+            filter: drop-shadow(2.5px 0 0 #000000) 
+                    drop-shadow(-2.5px 0 0 #000000) 
+                    drop-shadow(0 2.5px 0 #000000) 
+                    drop-shadow(0 -2.5px 0 #000000)
+                    drop-shadow(0 8px 15px rgba(0, 0, 0, 0.25));
+        }
+        .target-btn img {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            display: block;
+            clip-path: path('M 70 130 C 20 85 0 55 0 35 C 0 15 15 0 35 0 C 52 0 63 12 70 25 C 77 12 88 0 105 0 C 125 0 140 15 140 35 C 140 55 120 85 70 130 Z');
+        }
+        .target-btn:hover {
+            transform: scale(1.12);
+        }
+        .target-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* --- PARTICULAS DE CORAZÓN --- */
+        .particle-heart {
+            position: fixed;
+            font-size: 26px;
+            pointer-events: none;
+            z-index: 15;
+            will-change: transform, opacity;
+            animation: floatAndFade 0.8s ease-out forwards;
+        }
+        @keyframes floatAndFade {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.6);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.4);
+            }
+        }
+
+        /* --- CARTA DE VICTORIA FINAL --- */
+        .card {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            text-align: center;
+            max-width: 420px;
+            width: 85%;
+            z-index: 20;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+        .card img {
+            width: 100%;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            object-fit: cover;
+            border: 3px solid #000;
+            image-rendering: pixelated;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .card h2 { color: #d63384; margin-top: 0; font-size: 1.8rem; }
+        .card p { color: #555; line-height: 1.6; font-size: 1.1rem; }
+        .card .tag { font-size: 0.9rem; color: #aaa; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <!-- FONDO DE NUBES -->
+    <div class="sky-background">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+    </div>
+
+    <!-- MÚSICA DE FONDO Y SONIDO DE CLIC -->
+    <audio id="musica" src="cancion.mp3" loop preload="auto"></audio>
+    <audio id="clickSound" src="click.mp3" preload="auto"></audio>
+
+    <!-- MARCADOR DE TEXTO -->
+    <div id="hud" class="hud">¡Toca para comenzar! ❤️</div>
+
+    <!-- BOTÓN INTERACTIVO -->
+    <button id="targetBtn" class="target-btn">
+        <img src="Foto.png" alt="Foto en Corazón">
+    </button>
+
+    <!-- CARTA DE VICTORIA -->
+    <div id="victoryCard" class="card">
+        <img src="pixel.jfif" alt="Foto Pixel Art Juntos">
+        <h2>🎉 ¡Ganaste mi corazón!</h2>
+        <p>Atrapaste todos los momentos. Gracias por hacer mis días más bonitos y por ser la mejor parte de mi vida. ¡Te amo muchísimo, Kathy!</p>
+        <p class="tag">✨ Hecho con amor para ti ✨</p>
+    </div>
+
+    <!-- CÓDIGO JAVASCRIPT OPTIMIZADO -->
+    <script>
+        let score = 0;
+        const targetBtn = document.getElementById('targetBtn');
+        const hud = document.getElementById('hud');
+        const victoryCard = document.getElementById('victoryCard');
+        const musica = document.getElementById('musica');
+        const clickSound = document.getElementById('clickSound');
+
+        const mensajes = [
+            "1. ¡Primer toque! ❤️",
+            "2. Por cada sonrisa juntos ✨",
+            "3. Por tus abrazos 🌹",
+            "4. Eres mi persona favorita 🥰",
+            "5. Gracias por estar siempre 💫",
+            "6. Me encantas cada día más 💕",
+            "7. ¡Ya casi lo logras! 🌟",
+            "8. Por un millón de momentos más 🔥",
+            "9. ¡Un último esfuerzo! 💖",
+            "10. ¡Te amo, Kathy! ❤️"
+        ];
+
+        // Función para asegurar la reproducción de música
+        function reproducirMusica() {
+            if (musica.paused) {
+                musica.play().catch(e => console.log("Agrega cancion.mp3 a la carpeta"));
+            }
+        }
+
+        // Reproduce el sonido de clic corto en cada toque
+        function tocarSonidoClic() {
+            clickSound.currentTime = 0;
+            clickSound.play().catch(e => console.log("Agrega click.mp3 a la carpeta"));
+        }
+
+        function moveTarget() {
+            const padding = 160;
+            const maxX = window.innerWidth - padding;
+            const maxY = window.innerHeight - padding;
+            const randomX = Math.max(60, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(90, Math.floor(Math.random() * maxY));
+
+            targetBtn.style.left = randomX + 'px';
+            targetBtn.style.top = randomY + 'px';
+        }
+
+        function sproutHearts(event) {
+            const mouseX = event.clientX;
+            const mouseY = event.clientY;
+
+            for (let i = 0; i < 5; i++) {
+                const heart = document.createElement('span');
+                heart.classList.add('particle-heart');
+                heart.innerHTML = ['❤️', '💖', '💕', '✨'][Math.floor(Math.random() * 4)];
+
+                heart.style.left = mouseX + 'px';
+                heart.style.top = mouseY + 'px';
+
+                const dx = (Math.random() * 160 - 80) + 'px';
+                const dy = (Math.random() * -120 - 40) + 'px';
+                heart.style.setProperty('--dx', dx);
+                heart.style.setProperty('--dy', dy);
+
+                document.body.appendChild(heart);
+
+                setTimeout(() => heart.remove(), 800);
+            }
+        }
+
+        // Inicia música en la primera interacción
+        window.addEventListener('click', reproducirMusica, { once: true });
+
+        targetBtn.addEventListener('click', (e) => {
+            reproducirMusica();
+            tocarSonidoClic();
+            sproutHearts(e);
+
+            if (score < mensajes.length) {
+                hud.textContent = mensajes[score];
+            }
+
+            score++;
+
+            if (score >= mensajes.length) {
+                targetBtn.style.display = 'none';
+                hud.style.display = 'none';
+                victoryCard.style.display = 'block';
+            } else {
+                moveTarget();
+            }
+        });
+
+        // Posicionamiento inicial
+        moveTarget();
+    </script>
+</body>
+</html>
